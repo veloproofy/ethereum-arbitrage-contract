@@ -6,7 +6,7 @@ import { TransferHelper } from "../utils/TransferHelper.sol";
 
 contract MooniswapRouter {
     IMooniFactory public mooniFactory;
-    event SwapedOnUniswapV2(address indexed _sender, address indexed _assset, uint256 _amountOut);
+    event SwapedOnMooniV1(address indexed _sender, address indexed _assset, uint256 _amountOut);
     function mooniV1Swap(
         address recipient,
         address[] memory path,
@@ -25,6 +25,6 @@ contract MooniswapRouter {
             deadline
         )[endIndex];
         require(amountOut > 0, "Swap failed on UniswapV2!");
-        emit SwapedOnUniswapV2(recipient, path[endIndex], amountOut);
+        emit SwapedOnMooniV1(recipient, path[endIndex], amountOut);
     }
 }
