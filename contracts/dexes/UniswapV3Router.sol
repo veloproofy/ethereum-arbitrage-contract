@@ -2,11 +2,11 @@
 pragma solidity >=0.7.6;
 pragma abicoder v2;
 
-import { ISwapRouter } from "../interfaces/ISwapRouter.sol";
+import { IUniswapV3Router } from "../interfaces/IUniswapV3Router.sol";
 import { TransferHelper } from "../utils/TransferHelper.sol";
 
 contract UniswapV3Router {
-    ISwapRouter public uniswapV3Router;
+    IUniswapV3Router public uniswapV3Router;
     event SwapedOnUniswapV3(address indexed _sender, address indexed _assset, uint256 _amountOut);
  
     function uniV3SwapSingle(
@@ -21,7 +21,7 @@ contract UniswapV3Router {
 
         // The call to `exactInputSingle` executes the swap given the route.
         amountOut = uniswapV3Router.exactInputSingle(
-            ISwapRouter.ExactInputSingleParams({
+            IUniswapV3Router.ExactInputSingleParams({
                 tokenIn: path[0],
                 tokenOut: path[1],
                 fee: poolFee,
@@ -59,7 +59,7 @@ contract UniswapV3Router {
         // The format for pool encoding is (tokenIn, fee, tokenOut/tokenIn, fee, tokenOut) where tokenIn/tokenOut parameter is the shared token across the pools.
         // Since we are swapping token1 to token2 and then token2 to token3 the path encoding is (token1, 0.3%, token2, 0.3%, token3).
         amountOut = uniswapV3Router.exactInput(
-            ISwapRouter.ExactInputParams({
+            IUniswapV3Router.ExactInputParams({
                 path: datas,
                 recipient: recipient,
                 deadline: deadline,
