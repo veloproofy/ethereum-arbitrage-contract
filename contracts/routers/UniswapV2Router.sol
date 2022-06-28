@@ -5,26 +5,33 @@ import { IUniswapV2Router02 } from "../interfaces/IUniswapV2Router02.sol";
 import { TransferHelper } from "../utils/TransferHelper.sol";
 
 contract UniswapV2Router {
-    IUniswapV2Router02 public uniswapV2Router;
-    event SwapedOnUniswapV2(address indexed _sender, address indexed _assset, uint256 _amountOut);
+    bytes4 uniV2Selector;
     function uniV2Swap(
         address recipient,
+        address router,
         address[] memory path,
         uint256 amountIn,
         uint256 amountOutMin,
         uint64 deadline
     ) internal returns (uint256 amountOut) {
+        uniV2Selector = IUniswapV2Router02.swapExactTokensForTokens.selector;
         uint256 endIndex = path.length - 1;
-        // Approve the router to spend DAI.
-        TransferHelper.safeApprove(path[0], address(uniswapV2Router), amountIn);
-        amountOut = uniswapV2Router.swapExactTokensForTokens(
-            amountIn,
-            amountOutMin,
-            path,
-            recipient,
-            deadline
-        )[endIndex];
-        require(amountOut > 0, "Swap failed on UniswapV2!");
-        emit SwapedOnUniswapV2(recipient, path[endIndex], amountOut);
+        TransferHelper.safeApprove(path[0], router, amountIn);
+        (
+            bool success, 
+            bytes memory data
+        ) = router.call(
+            abi.encodeWithSelector(
+                IUniswapV2Router02.swapExactTokensForTokens.selector,
+                amountIn,
+                amountOutMin,
+                path,
+                recipient,
+                deadline
+            )
+        );
+        require(success, "Swap failed on UniswapV2!");
+        uint[] memory amountOuts = abi.decode(data, (uint[]));
+        amountOut = amountOuts[endIndex];
     }
 }
